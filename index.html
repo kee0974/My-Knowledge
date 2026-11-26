@@ -288,11 +288,30 @@ body.no-bg::before{display:none;}
 .file-pick{display:flex; align-items:center; gap:10px; background:var(--bg); border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:13px; color:var(--ink-soft); cursor:pointer;}
 .file-pick b{color:var(--accent);}
 .hint{font-size:11.5px; color:var(--ink-soft); margin:-8px 0 14px; line-height:1.6;}
+
+/* card example on the back face */
+.face-example{margin-top:12px; font-size:12.5px; line-height:1.7; background:rgba(255,255,255,0.16); border-radius:12px; padding:8px 11px; text-align:left;}
+.face-example::before{content:'たとえ・例'; display:block; font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:2px;}
+
+/* 4-choice quiz */
+.quiz-q{background:var(--surface); border:4px solid #FFFCF0; outline:2px solid rgba(58,53,44,0.1); border-radius:22px 28px 22px 28px; box-shadow:0 4px 20px rgba(30,35,45,0.15); padding:26px 18px; text-align:center; font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:18px; line-height:1.6; margin-bottom:16px; word-break:break-word;}
+.quiz-choice{display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left; background:var(--surface); border:2.5px solid rgba(58,53,44,0.08); border-radius:14px 18px 14px 18px; padding:12px 14px; margin-bottom:9px; font-family:'Noto Sans JP', sans-serif; font-size:14px; line-height:1.6; color:var(--ink); cursor:pointer; box-shadow:var(--shadow);}
+.quiz-choice .qnum{flex-shrink:0; width:24px; height:24px; border-radius:50%; background:var(--accent-soft); color:var(--accent-dark); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+.quiz-choice.correct{border-color:var(--accent); background:var(--accent-soft);}
+.quiz-choice.correct .qnum{background:var(--accent); color:#fff;}
+.quiz-choice.wrong{border-color:var(--danger); background:var(--danger-soft);}
+.quiz-choice.wrong .qnum{background:var(--danger); color:#fff;}
+.quiz-choice.dim{opacity:0.55;}
+.quiz-feedback{background:var(--surface); border-radius:16px; padding:13px 15px; font-size:13px; line-height:1.75; margin:6px 0 12px; box-shadow:var(--shadow);}
+.quiz-feedback .verdict{font-family:'Zen Maru Gothic', sans-serif; font-weight:900; font-size:16px; margin-bottom:4px;}
+.quiz-feedback .verdict.ok{color:var(--accent-dark);} .quiz-feedback .verdict.ng{color:var(--danger);}
+.quiz-feedback .ex{margin-top:6px; color:var(--ink-soft);}
 </style>
 </head>
 <body>
 <div id="app"><div style="padding:60px 20px; text-align:center; color:#8C8370; font-size:13px;">読み込み中…</div></div>
 
+<script src="presets.js"></script>
 <script>
 const STORAGE_KEY = 'flashcards-app-data';
 const TAB_COLORS = ['f1','f2','f3','f4','f5','f6'];
@@ -411,7 +430,7 @@ const ICON = {
 /* ================= SECTIONS ================= */
 const SECTIONS = {
   train:   { label:'トレーニング', desc:'筋トレ・ボイトレなどの動画を見ながら', color:'#E0715F', icon:'dumbbell' },
-  vocab:   { label:'単語デッキ',   desc:'単語や知識をカードで暗記',             color:'#2AA79A', icon:'book' },
+  vocab:   { label:'知識を増やす', desc:'学校・ことば・観光地・一般常識などをカードとクイズで', color:'#2AA79A', icon:'book' },
   profile: { label:'自分の情報',   desc:'自分のことをカードで覚える',           color:'#8B7FD1', icon:'user' },
 };
 const SECTION_ORDER = ['train','vocab','profile'];
@@ -510,6 +529,67 @@ function normalizeState(){
   // decks made before sections existed belong to 単語デッキ; sub-folders follow their root
   state.decks.forEach(d=>{ if(d.section !== 'vocab' && d.section !== 'profile') d.section = 'vocab'; });
   state.decks.forEach(d=>{ if(d.parentId){ let r = d; while(r.parentId && getDeck(r.parentId)) r = getDeck(r.parentId); d.section = r.section; } });
+  if(!Array.isArray(state.removedPresets)) state.removedPresets = [];
+  mergePresets();
+}
+
+/* ---- built-in content from presets.js ----
+   Presets are copied into the person's data so progress (覚えた) is kept per card.
+   Text is refreshed from presets.js on every load unless the person edited that card;
+   anything the person deleted is remembered in removedPresets and not brought back. */
+const GENRES = (window.PRESET_GENRES || []).concat([{ id:'mine', label:'自分で作ったデッキ' }]);
+function genreLabel(id){ const g = GENRES.find(g=>g.id===id); return g ? g.label : '自分で作ったデッキ'; }
+function mergePresets(){
+  const removed = new Set(state.removedPresets);
+  const now = new Date().toISOString();
+  (window.PRESET_DECKS || []).forEach(pd=>{
+    if(removed.has(pd.id)) return;
+    let d = getDeck(pd.id);
+    if(!d){
+      d = { id: pd.id, preset: true, section: 'vocab', genre: pd.genre, name: pd.name, color: pd.color || 'f2', icon: null,
+        speechLang: 'ja-JP', parentId: null, cards: [], createdAt: now, updatedAt: now };
+      state.decks.push(d);
+    }
+    d.preset = true; d.section = 'vocab'; d.genre = pd.genre;
+    if(!d.renamed) d.name = pd.name;
+    (pd.cards || []).forEach(([front, back, example])=>{
+      const cid = pd.id + ':' + front;
+      if(removed.has(cid)) return;
+      const c = d.cards.find(c=>c.id===cid);
+      if(!c) d.cards.push({ id: cid, preset: true, front, back, example: example || '', comment: '', learned: false, frontImages: [], backImages: [] });
+      else if(!c.edited){ c.front = front; c.back = back; c.example = example || ''; }
+    });
+  });
+  (window.PRESET_TRAININGS || []).forEach(pt=>{
+    if(removed.has(pt.id)) return;
+    let t = getTraining(pt.id);
+    if(!t){ t = { id: pt.id, preset: true, name: pt.name, color: pt.color || 'f6', icon: null, videos: [], createdAt: now, updatedAt: now }; state.trainings.push(t); }
+    if(!t.renamed) t.name = pt.name;
+    (pt.videos || []).forEach(pv=>{
+      const vid = pt.id + ':' + pv.id;
+      if(removed.has(vid) || !safeHttpUrl(pv.url)) return;
+      const v = t.videos.find(v=>v.id===vid);
+      if(!v) t.videos.push({ id: vid, preset: true, title: pv.title || '動画', memo: pv.memo || '', source: 'url', url: pv.url, fileName: '', lastDone: '', doneCount: 0 });
+      else if(!v.edited){ v.title = pv.title || '動画'; v.memo = pv.memo || ''; v.url = pv.url; v.source = 'url'; }
+    });
+  });
+}
+function rememberRemoved(id){ if(!state.removedPresets.includes(id)) state.removedPresets.push(id); }
+function deckRowHTML(d){
+  return `
+      <div class="deck-row" data-deck="${d.id}">
+        ${deckIconHTML(d, 40)}
+        <div class="deck-body">
+          <div class="deck-name">${esc(d.name)}</div>
+          <div class="deck-stats">
+            ${getChildren(d.id).length ? `<span class="stat">${ICON.folder}${getChildren(d.id).length}</span>` : ''}
+            <span class="stat">${ICON.tag}${d.cards.length}枚</span>
+            <span class="stat">${ICON.check}${deckProgress(d)}%</span>
+          </div>
+          <div class="deck-date">${d.preset ? '最初から入っているデッキ' : fmtDate(d.updatedAt || d.createdAt)}</div>
+        </div>
+        <span class="chevron">${ICON.chevron}</span>
+      </div>`;
 }
 function saveData(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -824,6 +904,7 @@ function render(){
   if(view.screen === 'fullscreen') return renderFullscreen();
   if(view.screen === 'cardlist') return renderCardList();
   if(view.screen === 'study') return renderStudy();
+  if(view.screen === 'quiz') return renderQuiz();
 }
 
 /* ---- home clock widget ---- */
@@ -999,22 +1080,16 @@ function renderSection(){
     html += sec === 'profile'
       ? `<div class="empty-state">まだデッキがありません。<br>「新しいデッキ」から、覚えておきたい自分の情報<br>（住所・電話番号・自己紹介・目標 など）をカードにしましょう。</div>`
       : `<div class="empty-state">まだデッキがありません。<br>上の「新しいデッキ」から最初のデッキを作りましょう。</div>`;
+  } else if(sec === 'vocab'){
+    // group by genre, in the order the genres are listed
+    GENRES.forEach((g, i)=>{
+      const inGenre = decks.filter(d => (GENRES.some(x=>x.id===d.genre) ? d.genre : 'mine') === g.id);
+      if(!inGenre.length) return;
+      html += `<div class="section-header"><span class="tab-label ${i%2?'teal':'brown'}">${esc(g.label)}</span></div>`;
+      html += inGenre.map(deckRowHTML).join('');
+    });
   } else {
-    html += decks.map(d => `
-      <div class="deck-row" data-deck="${d.id}">
-        ${deckIconHTML(d, 40)}
-        <div class="deck-body">
-          <div class="deck-name">${esc(d.name)}</div>
-          <div class="deck-stats">
-            ${getChildren(d.id).length ? `<span class="stat">${ICON.folder}${getChildren(d.id).length}</span>` : ''}
-            <span class="stat">${ICON.tag}${d.cards.length}枚</span>
-            <span class="stat">${ICON.check}${deckProgress(d)}%</span>
-          </div>
-          <div class="deck-date">${fmtDate(d.updatedAt || d.createdAt)}</div>
-        </div>
-        <span class="chevron">${ICON.chevron}</span>
-      </div>
-    `).join('');
+    html += decks.map(deckRowHTML).join('');
   }
   app.innerHTML = html;
 
@@ -1260,11 +1335,19 @@ function importFromFile(file){
     const idMap = {};
     let addedDecks = 0, addedCards = 0;
     incomingDecks.forEach(d=>{ if(d && d.id) idMap[d.id] = uid(); });
+    let mergedPresets = 0;
     incomingDecks.forEach(d=>{
       if(!d || typeof d.name !== 'string') return;
+      // a built-in deck already exists here: only carry over the 覚えた marks, don't duplicate it
+      if(d.preset && getDeck(d.id) && getDeck(d.id).preset){
+        const mine = getDeck(d.id);
+        (Array.isArray(d.cards) ? d.cards : []).forEach(c=>{ const m = c && mine.cards.find(x=>x.id===c.id); if(m && c.learned) m.learned = true; });
+        mergedPresets++;
+        return;
+      }
       const cards = Array.isArray(d.cards) ? d.cards
         .filter(c => c && typeof c.front === 'string' && typeof c.back === 'string')
-        .map(c => ({ id: uid(), front: c.front, back: c.back, learned: !!c.learned, comment: typeof c.comment==='string'?c.comment:'',
+        .map(c => ({ id: uid(), front: c.front, back: c.back, example: typeof c.example==='string'?c.example:'', learned: !!c.learned, comment: typeof c.comment==='string'?c.comment:'',
           frontImages: Array.isArray(c.frontImages) ? c.frontImages : [],
           backImages: Array.isArray(c.backImages) ? c.backImages : [] })) : [];
       const newParent = d.parentId && idMap[d.parentId] ? idMap[d.parentId] : null;
@@ -1274,12 +1357,17 @@ function importFromFile(file){
         icon: typeof d.icon === 'string' ? d.icon : null,
         speechLang: d.speechLang || 'ja-JP',
         section: d.section === 'profile' ? 'profile' : 'vocab',
+        genre: (typeof d.genre === 'string' && !d.preset) ? d.genre : 'mine',
         parentId: newParent,
         cards, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
       });
       addedDecks++; addedCards += cards.length;
     });
-    if(addedDecks === 0 && addedTrainings === 0){ saveData(); render(); showToast('読み込めるデッキが見つかりませんでした'); return; }
+    if(addedDecks === 0 && addedTrainings === 0){
+      saveData(); render();
+      showToast(mergedPresets ? '「覚えた」の記録を読み込みました' : '読み込めるデッキが見つかりませんでした');
+      return;
+    }
     normalizeState();
     saveData(); render();
     showToast(`デッキ${addedDecks}個（カード${addedCards}枚）${addedTrainings ? `・メニュー${addedTrainings}個` : ''}を読み込みました`);
@@ -1296,7 +1384,8 @@ function openDeckModal(deckId, parentId, section){
     type:'deck', deckId, parentId: deck ? deck.parentId : parentId,
     section: deck ? deck.section : (parent ? parent.section : (section || 'vocab')),
     name: deck ? deck.name : '', color: deck ? deck.color : TAB_COLORS[state.decks.length % TAB_COLORS.length],
-    icon: deck ? deck.icon : null, speechLang: deck ? (deck.speechLang || 'ja-JP') : 'ja-JP'
+    icon: deck ? deck.icon : null, speechLang: deck ? (deck.speechLang || 'ja-JP') : 'ja-JP',
+    genre: deck ? (deck.genre || 'mine') : 'mine'
   };
   renderModal();
 }
@@ -1318,6 +1407,11 @@ function renderModal(){
           </div>
           <label class="field-label">デッキ名</label>
           <input class="field" id="deckNameInput" placeholder="${modal.section==='profile' ? '例: 自分のプロフィール' : '例: 若者言葉'}" value="${esc(modal.name)}">
+          ${modal.section === 'vocab' && !modal.parentId && !(modal.deckId && getDeck(modal.deckId).preset) ? `
+          <label class="field-label">ジャンル</label>
+          <select class="select-field" id="deckGenreInput">
+            ${GENRES.map(g=>`<option value="${g.id}" ${g.id===modal.genre?'selected':''}>${esc(g.label)}</option>`).join('')}
+          </select>` : ''}
           <label class="field-label">フォルダの色</label>
           <div class="color-picker" style="margin-bottom:16px;">
             ${TAB_COLORS.map(c=>`<div class="swatch ${c===modal.color?'selected':''}" data-color="${c}" style="background:var(--${c})"></div>`).join('')}
@@ -1423,7 +1517,11 @@ function renderModal(){
           <input type="file" id="backImgInput" accept="image/*" multiple style="display:none;">
 
           <label class="field-label">コメント（任意）</label>
-          <textarea class="field" id="cardCommentInput" rows="2" placeholder="例: 彼女は他人の気持ちをよく理解できるエンパシーを持っている。">${esc(modal.comment)}</textarea>
+          <label class="field-label">たとえ・例文（任意）</label>
+          <textarea class="field" id="cardExampleInput" rows="2" placeholder="${isProfile ? '例: 引っ越したのは2024年' : '例: 「このTシャツは色のバリエーションが多い」'}">${esc(modal.example||'')}</textarea>
+
+          <label class="field-label">コメント（任意）</label>
+          <textarea class="field" id="cardCommentInput" rows="2" placeholder="自分用のメモ">${esc(modal.comment)}</textarea>
 
           <div class="sheet-actions">
             <button class="btn-secondary" id="cancelBtn">キャンセル</button>
@@ -1434,11 +1532,12 @@ function renderModal(){
       </div>
     `;
   } else if(modal.type === 'testSelect'){
+    const quizOk = quizPool(getDeck(modal.deckId)).length >= 2;
     const modes = [
       {id:'selfreview', icon:ICON.personCheck, title:'セルフレビュー', desc:'カードを見て、覚えているか自分で判定します（左右にスワイプ）。', enabled:true},
+      {id:'choice', icon:ICON.listCheck, title:'4択クイズ', desc:'4つの中から正しい答えを選びます。まちがえたら答えと例がすぐ見られます。', enabled:quizOk, note:'カードを増やすと使えます'},
       {id:'dictation', icon:ICON.edit, title:'筆記 / ディクテーション', desc:'答えを入力して確認します。', enabled:false},
       {id:'speaking', icon:ICON.mic, title:'口頭・スピーキング', desc:'声に出して答えます。', enabled:false},
-      {id:'choice', icon:ICON.listCheck, title:'選択肢問題', desc:'複数の選択肢から答えを選びます。', enabled:false},
     ];
     html = `
       <div class="overlay" id="overlay">
@@ -1449,7 +1548,7 @@ function renderModal(){
             <div class="testmode-item ${m.enabled?'':'disabled'}" data-mode="${m.id}">
               <div class="testmode-icon">${m.icon}</div>
               <div>
-                <div class="testmode-title">${m.title}${m.enabled?'':' <span style="color:var(--ink-soft); font-weight:500; font-size:11px;">(準備中)</span>'}</div>
+                <div class="testmode-title">${m.title}${m.enabled?'':` <span style="color:var(--ink-soft); font-weight:500; font-size:11px;">(${m.note||'準備中'})</span>`}</div>
                 <div class="testmode-desc">${m.desc}</div>
               </div>
             </div>
@@ -1522,6 +1621,7 @@ function wireModal(){
       const now = new Date().toISOString();
       if(modal.trainingId){
         const t = getTraining(modal.trainingId);
+        if(t.preset && name !== t.name) t.renamed = true;
         t.name = name; t.color = modal.color; t.icon = modal.icon; t.updatedAt = now;
         saveData(); closeModal(); render();
       } else {
@@ -1544,6 +1644,7 @@ function wireModal(){
     document.getElementById('confirmDeleteBtn').onclick = ()=>{
       const t = getTraining(modal.trainingId);
       if(t) t.videos.forEach(v=>{ if(v.source==='file') deleteVideoFile(v.id); });
+      if(t && t.preset) rememberRemoved(t.id);
       state.trainings = state.trainings.filter(x=>x.id!==modal.trainingId);
       saveData(); closeModal();
       view = {screen:'trainings'}; render();
@@ -1586,7 +1687,7 @@ function wireModal(){
         url: modal.source === 'url' ? url : '',
         fileName: modal.source === 'file' ? (modal.pendingFile ? modal.pendingFile.name : modal.fileName) : '',
       };
-      if(v) Object.assign(v, fields);
+      if(v){ if(v.preset) v.edited = true; Object.assign(v, fields); }
       else t.videos.push(Object.assign({ id, lastDone:'', doneCount:0 }, fields));
       t.updatedAt = new Date().toISOString();
       saveData(); closeModal(); render();
@@ -1596,6 +1697,7 @@ function wireModal(){
       const t = getTraining(modal.trainingId);
       const v = t.videos.find(x=>x.id===modal.videoId);
       if(v && v.source==='file') deleteVideoFile(v.id);
+      if(v && v.preset) rememberRemoved(v.id);
       t.videos = t.videos.filter(x=>x.id!==modal.videoId);
       saveData(); closeModal(); render();
     };
@@ -1606,13 +1708,17 @@ function wireModal(){
       const name = document.getElementById('deckNameInput').value.trim();
       if(!name) return;
       const speechLang = document.getElementById('speechLangInput').value;
+      const genreEl = document.getElementById('deckGenreInput');
       if(modal.deckId){
         const d = getDeck(modal.deckId);
+        if(d.preset && name !== d.name) d.renamed = true;
         d.name = name; d.color = modal.color; d.icon = modal.icon; d.speechLang = speechLang;
+        if(genreEl && !d.preset) d.genre = genreEl.value;
         d.updatedAt = new Date().toISOString();
       } else {
         const now = new Date().toISOString();
         state.decks.push({ id: uid(), name, color: modal.color, icon: modal.icon, speechLang, section: modal.section || 'vocab',
+          genre: genreEl ? genreEl.value : (modal.parentId ? (getDeck(modal.parentId)||{}).genre : 'mine'),
           parentId: modal.parentId || null, cards: [], createdAt: now, updatedAt: now });
       }
       saveData(); closeModal(); render();
@@ -1644,13 +1750,15 @@ function wireModal(){
       const front = document.getElementById('cardFrontInput').value.trim();
       const back = document.getElementById('cardBackInput').value.trim();
       const comment = document.getElementById('cardCommentInput').value.trim();
+      const example = document.getElementById('cardExampleInput').value.trim();
       if(!front || !back) return;
       const deck = getDeck(modal.deckId);
       if(modal.cardId){
         const c = deck.cards.find(c=>c.id===modal.cardId);
-        c.front = front; c.back = back; c.comment = comment; c.frontImages = modal.frontImages; c.backImages = modal.backImages;
+        if(c.preset && (c.front !== front || c.back !== back || (c.example||'') !== example)) c.edited = true;
+        c.front = front; c.back = back; c.example = example; c.comment = comment; c.frontImages = modal.frontImages; c.backImages = modal.backImages;
       } else {
-        deck.cards.push({ id: uid(), front, back, comment, learned:false, frontImages: modal.frontImages, backImages: modal.backImages });
+        deck.cards.push({ id: uid(), front, back, example, comment, learned:false, frontImages: modal.frontImages, backImages: modal.backImages });
       }
       deck.updatedAt = new Date().toISOString();
       saveData(); closeModal(); render();
@@ -1658,6 +1766,8 @@ function wireModal(){
     const deleteCardBtn = document.getElementById('deleteCardBtn');
     if(deleteCardBtn) deleteCardBtn.onclick = ()=>{
       const deck = getDeck(modal.deckId);
+      const gone = deck.cards.find(c=>c.id === modal.cardId);
+      if(gone && gone.preset) rememberRemoved(gone.id);
       deck.cards = deck.cards.filter(c=>c.id !== modal.cardId);
       deck.updatedAt = new Date().toISOString();
       saveData(); closeModal(); render();
@@ -1668,10 +1778,11 @@ function wireModal(){
     document.querySelectorAll('[data-mode]').forEach(el=>{
       el.onclick = ()=>{
         const modeId = el.dataset.mode;
-        if(modeId !== 'selfreview'){ showToast('この機能は準備中です'); return; }
+        if(el.classList.contains('disabled')){ showToast(modeId === 'choice' ? '4択クイズには、答えがちがうカードが2枚以上必要です' : 'この機能は準備中です'); return; }
         const deck = getDeck(modal.deckId);
         closeModal();
-        view = { screen:'study', deckId: deck.id, order: shuffle(deck.cards.map(c=>c.id)), index:0, knownCount:0 };
+        if(modeId === 'choice') view = { screen:'quiz', deckId: deck.id, order: shuffle(deck.cards.map(c=>c.id)), index:0, correctCount:0, choices:null, picked:null };
+        else view = { screen:'study', deckId: deck.id, order: shuffle(deck.cards.map(c=>c.id)), index:0, knownCount:0 };
         render();
       };
     });
@@ -1680,6 +1791,8 @@ function wireModal(){
   if(modal.type === 'confirmDeleteDeck'){
     document.getElementById('confirmDeleteBtn').onclick = ()=>{
       const { parentId, section } = getDeck(modal.deckId);
+      const markPreset = (id)=>{ const d = getDeck(id); if(d && d.preset) rememberRemoved(id); getChildren(id).forEach(c=>markPreset(c.id)); };
+      markPreset(modal.deckId);
       deleteDeckRecursive(modal.deckId);
       saveData(); closeModal();
       view = parentId ? {screen:'deck', deckId: parentId, cardIndex:0} : {screen:'section', section};
@@ -1713,7 +1826,7 @@ function activeFaceHTML(prefix, card, withTags){
       </div>
       <div class="face face-back">
         ${imgRowHTML(card.backImages)}
-        <div class="face-text">${esc(card.back)}</div>
+        <div class="face-text">${esc(card.back)}${card.example ? `<div class="face-example">${esc(card.example)}</div>` : ''}</div>
         <button class="speaker-btn" id="${prefix}SpeakBack" type="button">${ICON.speaker}</button>
       </div>
     </div>
@@ -1949,7 +2062,7 @@ function renderCardList(){
   document.querySelectorAll('[data-id]').forEach(el=>{
     el.onclick = ()=>{
       const c = deck.cards.find(c=>c.id===el.dataset.id);
-      modal = {type:'card', deckId: deck.id, cardId:c.id, front:c.front, back:c.back, comment:c.comment||'',
+      modal = {type:'card', deckId: deck.id, cardId:c.id, front:c.front, back:c.back, example:c.example||'', comment:c.comment||'',
         frontImages:(c.frontImages||[]).slice(), backImages:(c.backImages||[]).slice()};
       renderModal();
     };
@@ -2029,6 +2142,96 @@ function renderStudy(){
     onNext: ()=>{ grade(false); render(); },
     onTap: (el, flipped, setFlipped)=>{ setFlipped(!flipped); el.classList.toggle('flipped'); }
   });
+}
+
+/* ================= 4択クイズ ================= */
+// Distinct answers to draw wrong choices from: this deck first, then same-genre decks.
+function quizPool(deck){
+  if(!deck) return [];
+  const seen = new Set(); const pool = [];
+  const add = (c)=>{ const k = c.back.trim(); if(k && !seen.has(k)){ seen.add(k); pool.push(c); } };
+  deck.cards.forEach(add);
+  return pool;
+}
+function quizDistractors(deck, card){
+  const own = shuffle(quizPool(deck).filter(c=>c.back.trim() !== card.back.trim()).map(c=>c.back));
+  if(own.length >= 3) return own.slice(0,3);
+  const extra = shuffle(state.decks.filter(d=>d.id!==deck.id && d.section===deck.section && (d.genre||'mine')===(deck.genre||'mine'))
+    .flatMap(d=>d.cards.map(c=>c.back)).filter(b=>b.trim() && b.trim()!==card.back.trim() && !own.includes(b)));
+  return own.concat([...new Set(extra)]).slice(0,3);
+}
+function renderQuiz(){
+  const deck = getDeck(view.deckId);
+  if(!deck){ view = {screen:'home'}; return render(); }
+  const back = ()=>{ view = {screen:'deck', deckId: deck.id, cardIndex:0}; render(); };
+
+  if(view.index >= view.order.length){
+    const pct = view.order.length ? Math.round(view.correctCount / view.order.length * 100) : 0;
+    app.innerHTML = `
+      <div class="study-wrap">
+        <div class="pagehead"><button class="headback" id="exitBtn">${ICON.back}</button><h1>${esc(deck.name)}</h1></div>
+        <div class="done-screen">
+          <p class="big">${pct >= 80 ? 'すばらしい！' : pct >= 50 ? 'いい調子！' : 'おつかれさまでした'}</p>
+          <p class="small">${view.order.length}問中 ${view.correctCount}問 正解（${pct}%）</p>
+          <button class="btn-primary" id="restartBtn" style="padding:13px 30px;">もう一度</button>
+        </div>
+      </div>`;
+    document.getElementById('exitBtn').onclick = back;
+    document.getElementById('restartBtn').onclick = ()=>{
+      view = { screen:'quiz', deckId: deck.id, order: shuffle(deck.cards.map(c=>c.id)), index:0, correctCount:0, choices:null, picked:null };
+      render();
+    };
+    return;
+  }
+
+  const card = deck.cards.find(c=>c.id===view.order[view.index]);
+  if(!card){ view.index++; view.choices = null; return render(); }
+  if(!view.choices) view.choices = shuffle([card.back].concat(quizDistractors(deck, card)));
+  const answered = view.picked !== null;
+  const pct = Math.round((view.index / view.order.length) * 100);
+
+  app.innerHTML = `
+    <div class="study-wrap">
+      <div class="study-top">
+        <button class="exitlink" id="exitBtn">${ICON.back} 中断</button>
+        <div class="study-count">${view.index+1} / ${view.order.length} ・ 正解 ${view.correctCount}</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="quiz-q">${imgRowHTML(card.frontImages)}${esc(card.front)}</div>
+      ${view.choices.map((ch, i)=>{
+        let cls = '';
+        if(answered){
+          if(ch === card.back) cls = 'correct';
+          else if(i === view.picked) cls = 'wrong';
+          else cls = 'dim';
+        }
+        return `<button class="quiz-choice ${cls}" data-choice="${i}" ${answered?'disabled':''}><span class="qnum">${i+1}</span><span>${esc(ch)}</span></button>`;
+      }).join('')}
+      ${answered ? `
+        <div class="quiz-feedback">
+          <div class="verdict ${view.choices[view.picked]===card.back?'ok':'ng'}">${view.choices[view.picked]===card.back?'⭕ 正解！':'❌ ざんねん'}</div>
+          <div>答え：${esc(card.back)}</div>
+          ${card.example ? `<div class="ex">${esc(card.example)}</div>` : ''}
+        </div>
+        <button class="btn-primary" id="nextBtn" style="width:100%; padding:14px;">${view.index+1 < view.order.length ? '次の問題へ' : '結果を見る'}</button>
+      ` : `<div class="tap-hint" style="margin-top:6px;">正しいと思う答えをタップ</div>`}
+    </div>`;
+
+  document.getElementById('exitBtn').onclick = back;
+  if(!answered){
+    document.querySelectorAll('[data-choice]').forEach(b=>{
+      b.onclick = ()=>{
+        view.picked = Number(b.dataset.choice);
+        const ok = view.choices[view.picked] === card.back;
+        card.learned = ok;
+        if(ok) view.correctCount++;
+        recordActivity(deck.section, 1); // also saves
+        render();
+      };
+    });
+  } else {
+    document.getElementById('nextBtn').onclick = ()=>{ view.index++; view.choices = null; view.picked = null; render(); window.scrollTo(0,0); };
+  }
 }
 
 loadSettings();
