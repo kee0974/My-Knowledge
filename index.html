@@ -31,10 +31,10 @@
   --f4: #C97BB0; --f5: #8B7FD1; --f6: #E0715F;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-button, .deck-row, .card-item, .testmode-item, .addbtn, .swatch, .toggle, .icon-upload-txt, .img-thumb-remove, .settingsbtn{
+button, .deck-row, .section-tile, .card-item, .testmode-item, .addbtn, .swatch, .toggle, .icon-upload-txt, .img-thumb-remove, .settingsbtn{
   transition: filter 0.1s ease, transform 0.08s ease, background-color 0.12s ease;
 }
-button:active, .deck-row:active, .card-item:active, .testmode-item:active, .addbtn:active, .swatch:active, .toggle:active, .icon-upload-txt:active, .img-thumb-remove:active, .settingsbtn:active,
+button:active, .deck-row:active, .section-tile:active, .section-tile.pressed, .card-item:active, .testmode-item:active, .addbtn:active, .swatch:active, .toggle:active, .icon-upload-txt:active, .img-thumb-remove:active, .settingsbtn:active,
 button.pressed, .deck-row.pressed, .card-item.pressed, .testmode-item.pressed, .addbtn.pressed, .swatch.pressed, .toggle.pressed, .icon-upload-txt.pressed, .img-thumb-remove.pressed, .settingsbtn.pressed{
   filter: brightness(0.85);
   transform: scale(0.95);
@@ -233,6 +233,61 @@ body.no-bg::before{display:none;}
 .music-row .trackname{flex:1; font-size:12.5px; color:var(--ink-soft); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .music-row .miniicon{background:var(--bg); border:none; border-radius:8px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink-soft); flex-shrink:0;}
 .music-row .miniicon.playing{background:var(--accent); color:#fff;}
+
+/* streak + calendar */
+.streak-card{background:var(--surface); border:2px solid rgba(58,53,44,0.08); border-radius:20px 24px 20px 24px; box-shadow:var(--shadow); padding:16px 14px 12px; margin-bottom:14px;}
+.streak-top{display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+.streak-flame{width:50px; height:50px; border-radius:50%; background:#FDEBD8; display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0; border:3px solid #FFFCF0; box-shadow:0 2px 6px rgba(58,53,44,0.18);}
+.streak-flame.off{background:var(--bg); filter:grayscale(1); opacity:0.7;}
+.streak-num{font-family:'Zen Maru Gothic', sans-serif; font-weight:900; font-size:17px; line-height:1.3;}
+.streak-num b{font-size:30px; color:#E0715F; margin-right:2px;}
+.streak-sub{font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+.cal-head{display:flex; align-items:center; justify-content:space-between; margin:6px 0 6px; padding-top:10px; border-top:1px solid var(--line);}
+.cal-title{font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:14px;}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center;}
+.cal-dow{font-size:10.5px; color:var(--ink-soft); padding-bottom:2px;}
+.cal-dow.sun{color:var(--danger);} .cal-dow.sat{color:var(--f1);}
+.cal-day{position:relative; width:36px; height:36px; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:12.5px; border-radius:50%; color:var(--ink);}
+.cal-day.empty{visibility:hidden;}
+.cal-day.future{color:#C9C2AE;}
+.cal-day.done{background:var(--accent-soft); color:var(--accent-dark); font-weight:700;}
+.cal-day.today{box-shadow:inset 0 0 0 2px var(--accent);}
+.cal-dots{position:absolute; bottom:2px; left:0; right:0; display:flex; gap:2px; justify-content:center;}
+.cal-dots i{width:5px; height:5px; border-radius:50%; display:block;}
+.cal-legend{display:flex; justify-content:center; gap:12px; margin-top:8px; font-size:10.5px; color:var(--ink-soft);}
+.cal-legend span{display:flex; align-items:center; gap:4px;}
+.cal-legend i{width:7px; height:7px; border-radius:50%; display:block;}
+
+/* home section tiles */
+.section-tiles{display:flex; flex-direction:column; gap:10px; margin-bottom:14px;}
+.section-tile{display:flex; align-items:center; gap:14px; background:var(--surface); border:2px solid rgba(58,53,44,0.08); border-radius:18px 24px 18px 24px; box-shadow:var(--shadow); padding:15px 14px; cursor:pointer; user-select:none;}
+.sec-icon{width:48px; height:48px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:#fff; flex-shrink:0; border:3px solid #FFFCF0; box-shadow:0 2px 6px rgba(58,53,44,0.18);}
+.sec-title{font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:16px; display:flex; align-items:center; gap:8px;}
+.sec-desc{font-size:11.5px; color:var(--ink-soft); margin-top:3px;}
+.sec-badge{font-family:'Noto Sans JP', sans-serif; font-size:10px; font-weight:700; color:#fff; background:var(--accent); border-radius:10px; padding:2px 8px;}
+.home-spacer{height:110px;}
+
+/* training videos */
+.video-card{background:var(--surface); border:2px solid rgba(58,53,44,0.08); border-radius:18px 22px 18px 22px; box-shadow:var(--shadow); padding:12px; margin-bottom:12px;}
+.video-frame{width:100%; aspect-ratio:16/9; background:#1b1b1b; border-radius:12px; overflow:hidden; position:relative; cursor:pointer; margin-bottom:10px;}
+.video-frame img{width:100%; height:100%; object-fit:cover; display:block;}
+.video-frame iframe, .video-frame video{width:100%; height:100%; border:0; display:block; background:#000;}
+.video-play{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; color:#fff; font-size:12px;}
+.video-play .pbtn{width:56px; height:56px; border-radius:50%; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,0.8);}
+.video-play .pbtn svg{width:24px; height:24px; margin-left:3px;}
+.video-title-row{display:flex; align-items:center; gap:8px;}
+.video-title{flex:1; min-width:0; font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:15px; word-break:break-word;}
+.video-memo{font-size:12.5px; color:var(--ink-soft); white-space:pre-wrap; margin-top:6px; line-height:1.6;}
+.video-meta{font-size:11px; color:#B5AE9A; margin-top:6px;}
+.video-link{display:inline-flex; align-items:center; gap:5px; color:var(--accent); font-size:12.5px; margin-top:8px; text-decoration:none;}
+.donebtn{width:100%; margin-top:10px; background:var(--accent-soft); color:var(--accent-dark); border:none; border-radius:12px; padding:11px; font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:13.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;}
+.donebtn.did{background:var(--accent); color:#fff;}
+.src-tabs{display:flex; gap:8px; margin-bottom:12px;}
+.src-tabs button{flex:1; padding:9px; border-radius:12px; border:2px solid var(--line); background:var(--bg); color:var(--ink-soft); font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:12.5px; cursor:pointer;}
+.src-tabs button.on{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+.file-pick{display:flex; align-items:center; gap:10px; background:var(--bg); border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:13px; color:var(--ink-soft); cursor:pointer;}
+.file-pick b{color:var(--accent);}
+.hint{font-size:11.5px; color:var(--ink-soft); margin:-8px 0 14px; line-height:1.6;}
 </style>
 </head>
 <body>
@@ -278,13 +333,13 @@ function playClickSound(){
   try{ const p = clickAudio.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
 }
 document.addEventListener('click', function(e){
-  const el = e.target.closest('button, .deck-row, .card-item, .swatch, .testmode-item, .addbtn, .fab button, .icon-upload-txt, .img-thumb-remove, .settingsbtn, .toggle');
+  const el = e.target.closest('button, .deck-row, .section-tile, .card-item, .swatch, .testmode-item, .addbtn, .fab button, .icon-upload-txt, .img-thumb-remove, .settingsbtn, .toggle');
   if(el) playClickSound();
 }, true);
 
 /* Reliable press feedback (CSS :active alone can be flaky on mobile Safari) */
 document.body.addEventListener('touchstart', function(){}, {passive:true});
-const PRESS_SELECTOR = 'button, .deck-row, .card-item, .testmode-item, .addbtn, .swatch, .toggle, .icon-upload-txt, .img-thumb-remove, .settingsbtn';
+const PRESS_SELECTOR = 'button, .deck-row, .section-tile, .card-item, .testmode-item, .addbtn, .swatch, .toggle, .icon-upload-txt, .img-thumb-remove, .settingsbtn';
 function clearPressed(){ document.querySelectorAll('.pressed').forEach(x=>x.classList.remove('pressed')); }
 document.addEventListener('pointerdown', function(e){
   const el = e.target.closest(PRESS_SELECTOR);
@@ -345,7 +400,62 @@ const ICON = {
   play: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5v14l11-7Z"/></svg>`,
   pause: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`,
   uploadSmall: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8"/><path d="m7 13 5-5 5 5"/><path d="M5 3h14"/></svg>`,
+  dumbbell: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3.5 9v6"/><path d="M20.5 9v6"/><path d="M6.5 12h11"/></svg>`,
+  book: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`,
+  user: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>`,
+  link: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  videoFile: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3"/></svg>`,
+  checkBold: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
 };
+
+/* ================= SECTIONS ================= */
+const SECTIONS = {
+  train:   { label:'トレーニング', desc:'筋トレ・ボイトレなどの動画を見ながら', color:'#E0715F', icon:'dumbbell' },
+  vocab:   { label:'単語デッキ',   desc:'単語や知識をカードで暗記',             color:'#2AA79A', icon:'book' },
+  profile: { label:'自分の情報',   desc:'自分のことをカードで覚える',           color:'#8B7FD1', icon:'user' },
+};
+const SECTION_ORDER = ['train','vocab','profile'];
+
+/* ================= ACTIVITY / STREAK ================= */
+function dayKey(d){
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function todayKey(){ return dayKey(new Date()); }
+function dayActive(k){
+  const a = state.activity && state.activity[k];
+  return !!a && SECTION_ORDER.some(s => (a[s]||0) > 0);
+}
+function currentStreak(){
+  const d = new Date();
+  const todayDone = dayActive(dayKey(d));
+  if(!todayDone) d.setDate(d.getDate()-1);
+  let count = 0;
+  while(dayActive(dayKey(d))){ count++; d.setDate(d.getDate()-1); }
+  return { count, todayDone };
+}
+function bestStreak(){
+  const keys = Object.keys(state.activity||{}).filter(dayActive).sort();
+  let best = 0, run = 0, prev = null;
+  keys.forEach(k=>{
+    const d = new Date(k+'T00:00:00');
+    if(prev){ const p = new Date(prev); p.setDate(p.getDate()+1); run = dayKey(p) === k ? run+1 : 1; } else run = 1;
+    prev = d; best = Math.max(best, run);
+  });
+  return best;
+}
+function totalActiveDays(){ return Object.keys(state.activity||{}).filter(dayActive).length; }
+function recordActivity(kind, delta){
+  if(!SECTIONS[kind]) kind = 'vocab';
+  const k = todayKey();
+  const before = dayActive(k);
+  state.activity = state.activity || {};
+  const a = state.activity[k] = state.activity[k] || {};
+  a[kind] = Math.max(0, (a[kind]||0) + (delta === undefined ? 1 : delta));
+  if(!dayActive(k)) delete state.activity[k];
+  saveData();
+  if(!before && dayActive(k)) showToast(`🔥 ${currentStreak().count}日連続！ 今日の記録をつけました`);
+}
 const ZOOM_BADGE_SVG = `<span class="zoom-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span>`;
 function imgRowHTML(images){
   if(!images || !images.length) return '';
@@ -389,7 +499,17 @@ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slic
 function loadData(){
   try{ const raw = localStorage.getItem(STORAGE_KEY); if(raw){ state = JSON.parse(raw); } }
   catch(e){ console.error('load failed', e); state = { decks: [] }; }
+  normalizeState();
   render();
+}
+function normalizeState(){
+  if(!state || typeof state !== 'object') state = {};
+  if(!Array.isArray(state.decks)) state.decks = [];
+  if(!Array.isArray(state.trainings)) state.trainings = [];
+  if(!state.activity || typeof state.activity !== 'object') state.activity = {};
+  // decks made before sections existed belong to 単語デッキ; sub-folders follow their root
+  state.decks.forEach(d=>{ if(d.section !== 'vocab' && d.section !== 'profile') d.section = 'vocab'; });
+  state.decks.forEach(d=>{ if(d.parentId){ let r = d; while(r.parentId && getDeck(r.parentId)) r = getDeck(r.parentId); d.section = r.section; } });
 }
 function saveData(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -695,7 +815,11 @@ function closeMusicSheet(){
 let clockInterval = null;
 function render(){
   if(clockInterval){ clearInterval(clockInterval); clockInterval = null; }
+  releaseVideoUrls();
   if(view.screen === 'home') return renderHome();
+  if(view.screen === 'section') return renderSection();
+  if(view.screen === 'trainings') return renderTrainings();
+  if(view.screen === 'training') return renderTrainingDetail();
   if(view.screen === 'deck') return renderDeckDetail();
   if(view.screen === 'fullscreen') return renderFullscreen();
   if(view.screen === 'cardlist') return renderCardList();
@@ -764,21 +888,117 @@ function closeSettingsPopover(){
 }
 
 /* ================= HOME ================= */
+let calOffset = 0; // 0 = this month, -1 = last month, ...
+function streakCardHTML(){
+  const s = currentStreak();
+  const best = bestStreak();
+  let main, sub;
+  if(s.todayDone){ main = `<b>${s.count}</b>日連続！`; sub = `今日もおつかれさま！ 最長 ${best}日 ・ 合計 ${totalActiveDays()}日`; }
+  else if(s.count > 0){ main = `<b>${s.count}</b>日連続中`; sub = `今日やると ${s.count+1}日連続！ 途切れないうちに`; }
+  else { main = `今日から始めよう`; sub = best ? `最長記録 ${best}日 ・ トレーニングかテストで記録されます` : `トレーニング完了かカードのテストで記録されます`; }
+
+  const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + calOffset);
+  const y = base.getFullYear(), m = base.getMonth();
+  const firstDow = new Date(y, m, 1).getDay();
+  const days = new Date(y, m+1, 0).getDate();
+  const tk = todayKey();
+  let cells = ['日','月','火','水','木','金','土'].map((w,i)=>`<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${w}</div>`).join('');
+  for(let i=0;i<firstDow;i++) cells += `<div class="cal-day empty"></div>`;
+  for(let d=1; d<=days; d++){
+    const k = dayKey(new Date(y, m, d));
+    const a = state.activity[k] || {};
+    const done = dayActive(k);
+    const dots = SECTION_ORDER.filter(sec => (a[sec]||0) > 0).map(sec => `<i style="background:${SECTIONS[sec].color}"></i>`).join('');
+    cells += `<div class="cal-day ${done?'done':''} ${k===tk?'today':''} ${k>tk?'future':''}">${d}${dots?`<span class="cal-dots">${dots}</span>`:''}</div>`;
+  }
+  return `
+    <div class="streak-card">
+      <div class="streak-top">
+        <div class="streak-flame ${s.count>0?'':'off'}">🔥</div>
+        <div><div class="streak-num">${main}</div><div class="streak-sub">${sub}</div></div>
+      </div>
+      <div class="cal-head">
+        <button class="icon-btn" id="calPrev" style="transform:scaleX(-1)">${ICON.chevron}</button>
+        <span class="cal-title">${y}年 ${m+1}月</span>
+        <button class="icon-btn" id="calNext" ${calOffset>=0?'disabled style="opacity:0.3"':''}>${ICON.chevron}</button>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      <div class="cal-legend">${SECTION_ORDER.map(sec=>`<span><i style="background:${SECTIONS[sec].color}"></i>${SECTIONS[sec].label}</span>`).join('')}</div>
+    </div>
+  `;
+}
+function sectionCountText(sec){
+  if(sec === 'train'){
+    const v = state.trainings.reduce((n,t)=>n+t.videos.length, 0);
+    return `${state.trainings.length}メニュー ・ 動画${v}本`;
+  }
+  const decks = state.decks.filter(d=>d.section===sec);
+  return `${decks.filter(d=>!d.parentId).length}デッキ ・ ${decks.reduce((n,d)=>n+d.cards.length,0)}枚`;
+}
 function renderHome(){
-  const decks = getChildren(null);
+  const today = state.activity[todayKey()] || {};
   let html = `
     <div class="pagehead"><h1>まいにちノート</h1></div>
     <button class="settingsbtn" id="musicBtn" style="right:74px;">${ICON.music}</button>
     <button class="settingsbtn" id="settingsGearBtn">${ICON.gear}</button>
+    ${streakCardHTML()}
+    <div class="section-tiles">
+      ${SECTION_ORDER.map(sec=>`
+        <div class="section-tile" data-section="${sec}">
+          <div class="sec-icon" style="background:${SECTIONS[sec].color}">${ICON[SECTIONS[sec].icon]}</div>
+          <div class="deck-body">
+            <div class="sec-title">${SECTIONS[sec].label}${(today[sec]||0)>0?'<span class="sec-badge">今日済</span>':''}</div>
+            <div class="sec-desc">${SECTIONS[sec].desc}</div>
+            <div class="deck-date" style="margin-top:3px;">${sectionCountText(sec)}</div>
+          </div>
+          <span class="chevron">${ICON.chevron}</span>
+        </div>`).join('')}
+    </div>
     <div class="icontoolbar">
       <button id="exportBtn"><span class="icircle">${ICON.down}</span><span class="label">書き出し</span></button>
       <button id="importBtn"><span class="icircle">${ICON.up}</span><span class="label">読み込み</span></button>
-      <button id="newDeckBtn"><span class="icircle">${ICON.plus}</span><span class="label">新規作成</span></button>
       <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;">
+    </div>
+    <div class="home-spacer"></div>
+  `;
+  html += homeClockHTML();
+  app.innerHTML = html;
+
+  document.getElementById('musicBtn').onclick = openMusicSheet;
+  document.getElementById('settingsGearBtn').onclick = openSettingsPopover;
+  clockInterval = setInterval(updateClockDisplay, 1000);
+  document.getElementById('calPrev').onclick = ()=>{ calOffset--; render(); };
+  document.getElementById('calNext').onclick = ()=>{ if(calOffset<0){ calOffset++; render(); } };
+  document.querySelectorAll('[data-section]').forEach(el=>{
+    el.onclick = ()=>{
+      const sec = el.dataset.section;
+      view = sec === 'train' ? {screen:'trainings'} : {screen:'section', section: sec};
+      render();
+    };
+  });
+  document.getElementById('exportBtn').onclick = exportData;
+  const fileInput = document.getElementById('importFileInput');
+  document.getElementById('importBtn').onclick = ()=> fileInput.click();
+  fileInput.onchange = (e)=>{ const file = e.target.files[0]; if(file) importFromFile(file); fileInput.value=''; };
+}
+
+/* ================= SECTION (単語デッキ / 自分の情報) ================= */
+function renderSection(){
+  const sec = SECTIONS[view.section] ? view.section : 'vocab';
+  const decks = getChildren(null).filter(d=>d.section===sec);
+  let html = `
+    <div class="pagehead">
+      <button class="headback" id="backBtn">${ICON.back}</button>
+      <h1>${SECTIONS[sec].label}</h1>
+    </div>
+    <div class="icontoolbar">
+      <button id="newDeckBtn"><span class="icircle">${ICON.plus}</span><span class="label">新しいデッキ</span></button>
     </div>
   `;
   if(decks.length === 0){
-    html += `<div class="empty-state">まだデッキがありません。<br>上の「新規作成」から最初のデッキを作りましょう。</div>`;
+    html += sec === 'profile'
+      ? `<div class="empty-state">まだデッキがありません。<br>「新しいデッキ」から、覚えておきたい自分の情報<br>（住所・電話番号・自己紹介・目標 など）をカードにしましょう。</div>`
+      : `<div class="empty-state">まだデッキがありません。<br>上の「新しいデッキ」から最初のデッキを作りましょう。</div>`;
   } else {
     html += decks.map(d => `
       <div class="deck-row" data-deck="${d.id}">
@@ -796,20 +1016,201 @@ function renderHome(){
       </div>
     `).join('');
   }
-  html += homeClockHTML();
   app.innerHTML = html;
 
-  document.getElementById('musicBtn').onclick = openMusicSheet;
-  document.getElementById('settingsGearBtn').onclick = openSettingsPopover;
-  clockInterval = setInterval(updateClockDisplay, 1000);
-  document.getElementById('newDeckBtn').onclick = ()=> openDeckModal(null, null);
+  document.getElementById('backBtn').onclick = ()=>{ view = {screen:'home'}; render(); };
+  document.getElementById('newDeckBtn').onclick = ()=> openDeckModal(null, null, sec);
   document.querySelectorAll('.deck-row').forEach(el=>{
     el.onclick = ()=>{ view = {screen:'deck', deckId: el.dataset.deck, cardIndex:0}; deckSearchQuery=''; render(); };
   });
-  document.getElementById('exportBtn').onclick = exportData;
-  const fileInput = document.getElementById('importFileInput');
-  document.getElementById('importBtn').onclick = ()=> fileInput.click();
-  fileInput.onchange = (e)=>{ const file = e.target.files[0]; if(file) importFromFile(file); fileInput.value=''; };
+}
+
+/* ================= TRAINING (動画) ================= */
+let videoDB = null;
+function videoDBReady(){
+  if(videoDB) return Promise.resolve(videoDB);
+  return new Promise((resolve, reject)=>{
+    if(!('indexedDB' in window)){ reject(new Error('no indexeddb')); return; }
+    const req = indexedDB.open('training-videos-db', 1);
+    req.onupgradeneeded = (e)=>{ const db = e.target.result; if(!db.objectStoreNames.contains('videos')) db.createObjectStore('videos'); };
+    req.onsuccess = ()=>{ videoDB = req.result; resolve(videoDB); };
+    req.onerror = ()=> reject(req.error);
+  });
+}
+async function videoStore(mode, fn){
+  const db = await videoDBReady();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction('videos', mode);
+    const req = fn(tx.objectStore('videos'));
+    tx.oncomplete = ()=> resolve(req && req.result);
+    tx.onerror = ()=> reject(tx.error);
+  });
+}
+const saveVideoFile = (id, file)=> videoStore('readwrite', s=> s.put({ name:file.name, type:file.type, blob:file }, id));
+const getVideoFile = (id)=> videoStore('readonly', s=> s.get(id));
+const deleteVideoFile = (id)=> videoStore('readwrite', s=> s.delete(id)).catch(()=>{});
+
+let activeVideoUrls = [];
+function releaseVideoUrls(){ activeVideoUrls.forEach(u=>URL.revokeObjectURL(u)); activeVideoUrls = []; }
+
+function youtubeId(url){
+  try{
+    const u = new URL(url);
+    const h = u.hostname.replace(/^(www|m|music)\./,'');
+    let id = null;
+    if(h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+    else if(h === 'youtube.com' || h === 'youtube-nocookie.com'){
+      id = u.searchParams.get('v');
+      if(!id){ const m = u.pathname.match(/\/(embed|shorts|live|v)\/([\w-]+)/); if(m) id = m[2]; }
+    }
+    return id && /^[\w-]{6,20}$/.test(id) ? id : null;
+  }catch(e){ return null; }
+}
+function safeHttpUrl(url){ try{ const u = new URL(url); return (u.protocol==='http:'||u.protocol==='https:') ? u.href : null; }catch(e){ return null; } }
+function isDirectVideoUrl(url){ return /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url); }
+
+function getTraining(id){ return state.trainings.find(t=>t.id===id); }
+function trainingLastDone(t){ return t.videos.map(v=>v.lastDone||'').sort().pop() || ''; }
+function fmtDay(k){ if(!k) return ''; const [y,m,d] = k.split('-'); return `${Number(m)}/${Number(d)}`; }
+
+function renderTrainings(){
+  const list = state.trainings;
+  let html = `
+    <div class="pagehead">
+      <button class="headback" id="backBtn">${ICON.back}</button>
+      <h1>トレーニング</h1>
+    </div>
+    <div class="icontoolbar">
+      <button id="newTrainingBtn"><span class="icircle">${ICON.plus}</span><span class="label">新しいメニュー</span></button>
+    </div>
+  `;
+  if(list.length === 0){
+    html += `<div class="empty-state">まだメニューがありません。<br>「新しいメニュー」から「筋トレ」「ボイトレ」などを作り、<br>見ながらトレーニングする動画を登録しましょう。</div>`;
+  } else {
+    const tk = todayKey();
+    html += list.map(t=>{
+      const last = trainingLastDone(t);
+      return `
+      <div class="deck-row" data-training="${t.id}">
+        ${deckIconHTML(t, 40)}
+        <div class="deck-body">
+          <div class="deck-name">${esc(t.name)}</div>
+          <div class="deck-stats">
+            <span class="stat">${ICON.videoFile.replace('width="18" height="18"','width="13" height="13"')}${t.videos.length}本</span>
+            ${t.videos.length ? `<span class="stat">${ICON.check}今日 ${t.videos.filter(v=>v.lastDone===tk).length}/${t.videos.length}</span>` : ''}
+          </div>
+          <div class="deck-date">${last ? `最後にやった日：${fmtDay(last)}` : 'まだ記録がありません'}</div>
+        </div>
+        <span class="chevron">${ICON.chevron}</span>
+      </div>`;
+    }).join('');
+  }
+  app.innerHTML = html;
+  document.getElementById('backBtn').onclick = ()=>{ view = {screen:'home'}; render(); };
+  document.getElementById('newTrainingBtn').onclick = ()=> openTrainingModal(null);
+  document.querySelectorAll('[data-training]').forEach(el=>{
+    el.onclick = ()=>{ view = {screen:'training', trainingId: el.dataset.training}; render(); };
+  });
+}
+
+function videoFrameHTML(v){
+  const ytid = v.source === 'url' ? youtubeId(v.url) : null;
+  const playOverlay = (label)=> `<div class="video-play"><span class="pbtn">${ICON.play}</span>${label?`<span>${label}</span>`:''}</div>`;
+  if(v.source === 'file') return `<div class="video-frame" data-play="${v.id}">${playOverlay('タップして再生')}</div>`;
+  if(ytid) return `<div class="video-frame" data-play="${v.id}"><img src="https://i.ytimg.com/vi/${ytid}/hqdefault.jpg" alt="">${playOverlay('')}</div>`;
+  if(v.url && isDirectVideoUrl(v.url)) return `<div class="video-frame" data-play="${v.id}">${playOverlay('タップして再生')}</div>`;
+  return '';
+}
+function renderTrainingDetail(){
+  const t = getTraining(view.trainingId);
+  if(!t){ view = {screen:'trainings'}; return render(); }
+  const tk = todayKey();
+  const doneCount = t.videos.filter(v=>v.lastDone===tk).length;
+  let html = `
+    <div class="pagehead">
+      <button class="headback" id="backBtn">${ICON.back}</button>
+      <h1>${esc(t.name)}</h1>
+    </div>
+    <div class="deck-title-row">
+      ${deckIconHTML(t, 34)}
+      <div class="meta">動画 ${t.videos.length}本 ・ 今日 ${doneCount}/${t.videos.length} 完了</div>
+      <button class="icon-btn" id="editTrainingBtn">${ICON.edit}</button>
+    </div>
+    <div class="section-header">
+      <span class="tab-label brown">動画</span>
+      <button class="addbtn" id="addVideoBtn">${ICON.plusSmall}</button>
+    </div>
+  `;
+  if(t.videos.length === 0){
+    html += `<div class="empty-state">動画がまだありません。<br>＋ボタンから YouTube のURLか、<br>端末に保存した動画を追加しましょう。</div>`;
+  } else {
+    html += t.videos.map(v=>{
+      const did = v.lastDone === tk;
+      const link = v.source === 'url' ? safeHttpUrl(v.url) : null;
+      return `
+      <div class="video-card">
+        ${videoFrameHTML(v)}
+        <div class="video-title-row">
+          <div class="video-title">${esc(v.title)}</div>
+          <button class="icon-btn" data-editvideo="${v.id}">${ICON.edit}</button>
+        </div>
+        ${v.memo ? `<div class="video-memo">${esc(v.memo)}</div>` : ''}
+        ${link ? `<a class="video-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${ICON.link} ${youtubeId(link)?'YouTubeで開く':'リンクを開く'}</a>` : ''}
+        <div class="video-meta">${v.doneCount ? `これまで ${v.doneCount}回 ・ 最後 ${fmtDay(v.lastDone)}` : 'まだやっていません'}</div>
+        <button class="donebtn ${did?'did':''}" data-done="${v.id}">${ICON.checkBold} ${did ? '今日やった！（タップで取り消し）' : 'やった！'}</button>
+      </div>`;
+    }).join('');
+  }
+  app.innerHTML = html;
+
+  document.getElementById('backBtn').onclick = ()=>{ view = {screen:'trainings'}; render(); };
+  document.getElementById('editTrainingBtn').onclick = ()=> openTrainingModal(t.id);
+  document.getElementById('addVideoBtn').onclick = ()=> openVideoModal(t.id, null);
+  document.querySelectorAll('[data-editvideo]').forEach(b=> b.onclick = ()=> openVideoModal(t.id, b.dataset.editvideo));
+  document.querySelectorAll('[data-done]').forEach(b=>{
+    b.onclick = ()=>{
+      const v = t.videos.find(x=>x.id===b.dataset.done);
+      if(v.lastDone === tk){
+        v.lastDone = v.prevDone || ''; v.doneCount = Math.max(0,(v.doneCount||1)-1);
+        recordActivity('train', -1);
+      } else {
+        v.prevDone = v.lastDone || ''; v.lastDone = tk; v.doneCount = (v.doneCount||0)+1;
+        recordActivity('train', 1);
+      }
+      t.updatedAt = new Date().toISOString();
+      saveData(); render();
+    };
+  });
+  document.querySelectorAll('[data-play]').forEach(frame=>{
+    frame.onclick = async ()=>{
+      const v = t.videos.find(x=>x.id===frame.dataset.play);
+      if(!v) return;
+      frame.onclick = null;
+      if(v.source === 'file'){
+        const rec = await getVideoFile(v.id).catch(()=>null);
+        if(!rec){ showToast('動画ファイルが見つかりません（別の端末で登録したかもしれません）'); return; }
+        const url = URL.createObjectURL(rec.blob); activeVideoUrls.push(url);
+        frame.innerHTML = `<video controls playsinline autoplay src="${url}"></video>`;
+      } else {
+        const ytid = youtubeId(v.url);
+        if(ytid) frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytid}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+        else frame.innerHTML = `<video controls playsinline autoplay src="${esc(safeHttpUrl(v.url)||'')}"></video>`;
+      }
+    };
+  });
+}
+
+function openTrainingModal(id){
+  const t = id ? getTraining(id) : null;
+  modal = { type:'training', trainingId:id, name: t ? t.name : '', color: t ? t.color : TAB_COLORS[(state.trainings.length+5) % TAB_COLORS.length], icon: t ? t.icon : null };
+  renderModal();
+}
+function openVideoModal(trainingId, videoId){
+  const t = getTraining(trainingId);
+  const v = videoId ? t.videos.find(x=>x.id===videoId) : null;
+  modal = { type:'video', trainingId, videoId, title: v ? v.title : '', url: v && v.source==='url' ? v.url : '', memo: v ? (v.memo||'') : '',
+    source: v ? v.source : 'url', fileName: v && v.source==='file' ? v.fileName : '', pendingFile: null };
+  renderModal();
 }
 
 /* ---- export / import ---- */
@@ -831,6 +1232,31 @@ function importFromFile(file){
     try{ data = JSON.parse(reader.result); }catch(e){ showToast('ファイルを読み込めませんでした（JSON形式ではありません）'); return; }
     const incomingDecks = Array.isArray(data.decks) ? data.decks : (Array.isArray(data) ? data : null);
     if(!incomingDecks){ showToast('このファイルの形式を認識できませんでした'); return; }
+    // trainings (URL videos only; device files never leave the device)
+    let addedTrainings = 0;
+    if(Array.isArray(data.trainings)){
+      data.trainings.forEach(t=>{
+        if(!t || typeof t.name !== 'string') return;
+        const videos = (Array.isArray(t.videos) ? t.videos : [])
+          .filter(v => v && v.source === 'url' && safeHttpUrl(v.url))
+          .map(v => ({ id: uid(), title: String(v.title||'動画'), memo: typeof v.memo==='string'?v.memo:'', source:'url', url: v.url, fileName:'',
+            lastDone: typeof v.lastDone==='string'?v.lastDone:'', doneCount: Number(v.doneCount)||0 }));
+        const now = new Date().toISOString();
+        state.trainings.push({ id: uid(), name: t.name, color: TAB_COLORS.includes(t.color) ? t.color : 'f6',
+          icon: typeof t.icon === 'string' ? t.icon : null, videos, createdAt: now, updatedAt: now });
+        addedTrainings++;
+      });
+    }
+    // calendar record: keep the larger count per day
+    if(data.activity && typeof data.activity === 'object'){
+      Object.keys(data.activity).forEach(k=>{
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+        const inc = data.activity[k] || {};
+        const cur = state.activity[k] = state.activity[k] || {};
+        SECTION_ORDER.forEach(s=>{ const n = Number(inc[s])||0; if(n > (cur[s]||0)) cur[s] = n; });
+        if(!dayActive(k)) delete state.activity[k];
+      });
+    }
     const idMap = {};
     let addedDecks = 0, addedCards = 0;
     incomingDecks.forEach(d=>{ if(d && d.id) idMap[d.id] = uid(); });
@@ -847,24 +1273,28 @@ function importFromFile(file){
         color: TAB_COLORS.includes(d.color) ? d.color : TAB_COLORS[state.decks.length % TAB_COLORS.length],
         icon: typeof d.icon === 'string' ? d.icon : null,
         speechLang: d.speechLang || 'ja-JP',
+        section: d.section === 'profile' ? 'profile' : 'vocab',
         parentId: newParent,
         cards, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
       });
       addedDecks++; addedCards += cards.length;
     });
-    if(addedDecks === 0){ showToast('読み込めるデッキが見つかりませんでした'); return; }
+    if(addedDecks === 0 && addedTrainings === 0){ saveData(); render(); showToast('読み込めるデッキが見つかりませんでした'); return; }
+    normalizeState();
     saveData(); render();
-    showToast(`${addedDecks}個のデッキ（カード${addedCards}枚）を読み込みました`);
+    showToast(`デッキ${addedDecks}個（カード${addedCards}枚）${addedTrainings ? `・メニュー${addedTrainings}個` : ''}を読み込みました`);
   };
   reader.onerror = ()=> showToast('ファイルの読み込みに失敗しました');
   reader.readAsText(file);
 }
 
 /* ================= DECK MODAL ================= */
-function openDeckModal(deckId, parentId){
+function openDeckModal(deckId, parentId, section){
   const deck = deckId ? getDeck(deckId) : null;
+  const parent = parentId ? getDeck(parentId) : null;
   modal = {
     type:'deck', deckId, parentId: deck ? deck.parentId : parentId,
+    section: deck ? deck.section : (parent ? parent.section : (section || 'vocab')),
     name: deck ? deck.name : '', color: deck ? deck.color : TAB_COLORS[state.decks.length % TAB_COLORS.length],
     icon: deck ? deck.icon : null, speechLang: deck ? (deck.speechLang || 'ja-JP') : 'ja-JP'
   };
@@ -887,7 +1317,7 @@ function renderModal(){
             <input type="file" id="iconFileInput" accept="image/*" style="display:none;">
           </div>
           <label class="field-label">デッキ名</label>
-          <input class="field" id="deckNameInput" placeholder="例: 若者言葉" value="${esc(modal.name)}">
+          <input class="field" id="deckNameInput" placeholder="${modal.section==='profile' ? '例: 自分のプロフィール' : '例: 若者言葉'}" value="${esc(modal.name)}">
           <label class="field-label">フォルダの色</label>
           <div class="color-picker" style="margin-bottom:16px;">
             ${TAB_COLORS.map(c=>`<div class="swatch ${c===modal.color?'selected':''}" data-color="${c}" style="background:var(--${c})"></div>`).join('')}
@@ -904,19 +1334,90 @@ function renderModal(){
         </div>
       </div>
     `;
+  } else if(modal.type === 'training'){
+    html = `
+      <div class="overlay" id="overlay">
+        <div class="sheet">
+          <h3>${modal.trainingId ? 'メニューを編集' : '新しいトレーニングメニュー'}</h3>
+          <div class="icon-upload-row">
+            <div class="icon-preview" id="iconPreview">${modal.icon ? `<img src="${modal.icon}">` : folderColorSvg(modal.color, 56)}</div>
+            <div>
+              <div class="icon-upload-txt" id="iconUploadTxt">画像を選んでアイコンに設定</div>
+              ${modal.icon ? `<div class="icon-upload-txt remove" id="iconRemoveTxt">アイコンを削除</div>` : ''}
+            </div>
+            <input type="file" id="iconFileInput" accept="image/*" style="display:none;">
+          </div>
+          <label class="field-label">メニュー名</label>
+          <input class="field" id="trainingNameInput" placeholder="例: 筋トレ / ボイトレ" value="${esc(modal.name)}">
+          <label class="field-label">色</label>
+          <div class="color-picker" style="margin-bottom:16px;">
+            ${TAB_COLORS.map(c=>`<div class="swatch ${c===modal.color?'selected':''}" data-color="${c}" style="background:var(--${c})"></div>`).join('')}
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-secondary" id="cancelBtn">キャンセル</button>
+            ${modal.trainingId ? `<button class="btn-danger" id="deleteTrainingBtn">削除</button>` : ''}
+            <button class="btn-primary" id="saveTrainingBtn">保存</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if(modal.type === 'video'){
+    html = `
+      <div class="overlay" id="overlay">
+        <div class="sheet">
+          <h3>${modal.videoId ? '動画を編集' : '動画を追加'}</h3>
+          <label class="field-label">タイトル</label>
+          <input class="field" id="videoTitleInput" placeholder="例: 腕立て伏せ 10回×3セット" value="${esc(modal.title)}">
+          <label class="field-label">動画の場所</label>
+          <div class="src-tabs">
+            <button type="button" data-src="url" class="${modal.source==='url'?'on':''}">URL（YouTubeなど）</button>
+            <button type="button" data-src="file" class="${modal.source==='file'?'on':''}">端末の動画ファイル</button>
+          </div>
+          ${modal.source === 'url' ? `
+            <input class="field" id="videoUrlInput" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." value="${esc(modal.url)}">
+            <p class="hint">YouTube のURLならアプリの中で再生できます。ほかのサイトはリンクとして開きます。</p>
+          ` : `
+            <div class="file-pick" id="videoFilePick">${ICON.videoFile} <span>${modal.pendingFile ? esc(modal.pendingFile.name) : (modal.fileName ? esc(modal.fileName) : '<b>タップして動画を選ぶ</b>')}</span></div>
+            <input type="file" id="videoFileInput" accept="video/*" style="display:none;">
+            <p class="hint">動画はこの端末の中だけに保存されます（書き出しファイルには入りません）。</p>
+          `}
+          <label class="field-label">メモ（任意）</label>
+          <textarea class="field" id="videoMemoInput" rows="3" placeholder="例: 回数・セット数・気をつけるポイント">${esc(modal.memo)}</textarea>
+          <div class="sheet-actions">
+            <button class="btn-secondary" id="cancelBtn">キャンセル</button>
+            ${modal.videoId ? `<button class="btn-danger" id="deleteVideoBtn">削除</button>` : ''}
+            <button class="btn-primary" id="saveVideoBtn">保存</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if(modal.type === 'confirmDeleteTraining'){
+    html = `
+      <div class="overlay" id="overlay">
+        <div class="sheet">
+          <h3>「${esc(modal.name)}」を削除しますか？</h3>
+          <p style="font-size:13px; color:var(--ink-soft); margin-bottom:20px;">登録した動画もすべて削除されます。カレンダーの記録は残ります。この操作は取り消せません。</p>
+          <div class="sheet-actions">
+            <button class="btn-secondary" id="cancelBtn">キャンセル</button>
+            <button class="btn-danger" id="confirmDeleteBtn">削除する</button>
+          </div>
+        </div>
+      </div>
+    `;
   } else if(modal.type === 'card'){
+    const isProfile = (getDeck(modal.deckId)||{}).section === 'profile';
     html = `
       <div class="overlay" id="overlay">
         <div class="sheet">
           <h3>${modal.cardId ? 'カードを編集' : 'カードを追加'}</h3>
           <label class="field-label">表（問題）</label>
-          <textarea class="field" id="cardFrontInput" rows="2" placeholder="例: 「しゃばい」の意味は？">${esc(modal.front)}</textarea>
+          <textarea class="field" id="cardFrontInput" rows="2" placeholder="${isProfile ? '例: 自分の郵便番号は？' : '例: 「しゃばい」の意味は？'}">${esc(modal.front)}</textarea>
           <button type="button" class="img-add-btn" id="addFrontImgBtn">${ICON.camera} 表に写真を追加</button>
           <div class="img-row" id="frontImgRow"></div>
           <input type="file" id="frontImgInput" accept="image/*" multiple style="display:none;">
 
           <label class="field-label">裏（答え）</label>
-          <textarea class="field" id="cardBackInput" rows="3" placeholder="例: ダサい、格好悪いという意味の若者言葉">${esc(modal.back)}</textarea>
+          <textarea class="field" id="cardBackInput" rows="3" placeholder="${isProfile ? '例: 123-4567' : '例: ダサい、格好悪いという意味の若者言葉'}">${esc(modal.back)}</textarea>
           <button type="button" class="img-add-btn" id="addBackImgBtn">${ICON.camera} 裏に写真を追加</button>
           <div class="img-row" id="backImgRow"></div>
           <input type="file" id="backImgInput" accept="image/*" multiple style="display:none;">
@@ -992,7 +1493,7 @@ function wireModal(){
   const cancelBtn = document.getElementById('cancelBtn');
   if(cancelBtn) cancelBtn.onclick = closeModal;
 
-  if(modal.type === 'deck'){
+  if(modal.type === 'deck' || modal.type === 'training'){
     document.querySelectorAll('.swatch').forEach(s=>{
       s.onclick = ()=>{
         modal.color = s.dataset.color;
@@ -1012,7 +1513,95 @@ function wireModal(){
     };
     const removeTxt = document.getElementById('iconRemoveTxt');
     if(removeTxt) removeTxt.onclick = ()=>{ modal.icon = null; refreshModal(); };
+  }
 
+  if(modal.type === 'training'){
+    document.getElementById('saveTrainingBtn').onclick = ()=>{
+      const name = document.getElementById('trainingNameInput').value.trim();
+      if(!name){ showToast('メニュー名を入れてください'); return; }
+      const now = new Date().toISOString();
+      if(modal.trainingId){
+        const t = getTraining(modal.trainingId);
+        t.name = name; t.color = modal.color; t.icon = modal.icon; t.updatedAt = now;
+        saveData(); closeModal(); render();
+      } else {
+        const t = { id: uid(), name, color: modal.color, icon: modal.icon, videos: [], createdAt: now, updatedAt: now };
+        state.trainings.push(t);
+        saveData(); closeModal();
+        view = {screen:'training', trainingId: t.id}; render();
+      }
+    };
+    const delBtn = document.getElementById('deleteTrainingBtn');
+    if(delBtn) delBtn.onclick = ()=>{
+      const t = getTraining(modal.trainingId);
+      closeModal();
+      modal = { type:'confirmDeleteTraining', trainingId: t.id, name: t.name };
+      renderModal();
+    };
+  }
+
+  if(modal.type === 'confirmDeleteTraining'){
+    document.getElementById('confirmDeleteBtn').onclick = ()=>{
+      const t = getTraining(modal.trainingId);
+      if(t) t.videos.forEach(v=>{ if(v.source==='file') deleteVideoFile(v.id); });
+      state.trainings = state.trainings.filter(x=>x.id!==modal.trainingId);
+      saveData(); closeModal();
+      view = {screen:'trainings'}; render();
+    };
+  }
+
+  if(modal.type === 'video'){
+    const keepInputs = ()=>{
+      modal.title = document.getElementById('videoTitleInput').value;
+      modal.memo = document.getElementById('videoMemoInput').value;
+      const u = document.getElementById('videoUrlInput'); if(u) modal.url = u.value;
+    };
+    document.querySelectorAll('[data-src]').forEach(b=>{
+      b.onclick = ()=>{ keepInputs(); modal.source = b.dataset.src; refreshModal(); };
+    });
+    const pick = document.getElementById('videoFilePick');
+    if(pick){
+      const input = document.getElementById('videoFileInput');
+      pick.onclick = ()=> input.click();
+      input.onchange = ()=>{ const f = input.files[0]; if(f){ keepInputs(); modal.pendingFile = f; refreshModal(); } };
+    }
+    document.getElementById('saveVideoBtn').onclick = async ()=>{
+      keepInputs();
+      const t = getTraining(modal.trainingId);
+      const title = modal.title.trim();
+      const memo = modal.memo.trim();
+      const url = (modal.url||'').trim();
+      if(modal.source === 'url' && !safeHttpUrl(url)){ showToast('http:// か https:// で始まるURLを入れてください'); return; }
+      if(modal.source === 'file' && !modal.pendingFile && !modal.fileName){ showToast('動画ファイルを選んでください'); return; }
+      let v = modal.videoId ? t.videos.find(x=>x.id===modal.videoId) : null;
+      const id = v ? v.id : uid();
+      if(modal.source === 'file' && modal.pendingFile){
+        try{ await saveVideoFile(id, modal.pendingFile); }
+        catch(e){ showToast('動画の保存に失敗しました（容量が足りない可能性があります）'); return; }
+      }
+      if(v && v.source === 'file' && modal.source === 'url') deleteVideoFile(id);
+      const fields = {
+        title: title || (modal.source==='file' ? (modal.pendingFile ? modal.pendingFile.name : modal.fileName) : '動画'),
+        memo, source: modal.source,
+        url: modal.source === 'url' ? url : '',
+        fileName: modal.source === 'file' ? (modal.pendingFile ? modal.pendingFile.name : modal.fileName) : '',
+      };
+      if(v) Object.assign(v, fields);
+      else t.videos.push(Object.assign({ id, lastDone:'', doneCount:0 }, fields));
+      t.updatedAt = new Date().toISOString();
+      saveData(); closeModal(); render();
+    };
+    const delBtn = document.getElementById('deleteVideoBtn');
+    if(delBtn) delBtn.onclick = ()=>{
+      const t = getTraining(modal.trainingId);
+      const v = t.videos.find(x=>x.id===modal.videoId);
+      if(v && v.source==='file') deleteVideoFile(v.id);
+      t.videos = t.videos.filter(x=>x.id!==modal.videoId);
+      saveData(); closeModal(); render();
+    };
+  }
+
+  if(modal.type === 'deck'){
     document.getElementById('saveDeckBtn').onclick = ()=>{
       const name = document.getElementById('deckNameInput').value.trim();
       if(!name) return;
@@ -1023,7 +1612,7 @@ function wireModal(){
         d.updatedAt = new Date().toISOString();
       } else {
         const now = new Date().toISOString();
-        state.decks.push({ id: uid(), name, color: modal.color, icon: modal.icon, speechLang,
+        state.decks.push({ id: uid(), name, color: modal.color, icon: modal.icon, speechLang, section: modal.section || 'vocab',
           parentId: modal.parentId || null, cards: [], createdAt: now, updatedAt: now });
       }
       saveData(); closeModal(); render();
@@ -1090,10 +1679,10 @@ function wireModal(){
 
   if(modal.type === 'confirmDeleteDeck'){
     document.getElementById('confirmDeleteBtn').onclick = ()=>{
-      const parentId = getDeck(modal.deckId).parentId;
+      const { parentId, section } = getDeck(modal.deckId);
       deleteDeckRecursive(modal.deckId);
       saveData(); closeModal();
-      view = parentId ? {screen:'deck', deckId: parentId, cardIndex:0} : {screen:'home'};
+      view = parentId ? {screen:'deck', deckId: parentId, cardIndex:0} : {screen:'section', section};
       render();
     };
   }
@@ -1280,7 +1869,7 @@ function renderDeckDetail(){
   app.innerHTML = html;
 
   document.getElementById('backBtn').onclick = ()=>{
-    view = deck.parentId ? {screen:'deck', deckId: deck.parentId, cardIndex:0} : {screen:'home'};
+    view = deck.parentId ? {screen:'deck', deckId: deck.parentId, cardIndex:0} : {screen:'section', section: deck.section};
     render();
   };
   document.getElementById('editDeckBtn').onclick = ()=> openDeckModal(deck.id, deck.parentId);
@@ -1425,7 +2014,7 @@ function renderStudy(){
   function grade(know){
     card.learned = know;
     if(know) view.knownCount++;
-    saveData();
+    recordActivity(deck.section, 1); // also saves
     view.index++;
   }
   attachCarouselDrag(fc, track, {
