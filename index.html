@@ -289,6 +289,37 @@ body.no-bg::before{display:none;}
 .file-pick b{color:var(--accent);}
 .hint{font-size:11.5px; color:var(--ink-soft); margin:-8px 0 14px; line-height:1.6;}
 
+/* ボイトレ練習 */
+.voice-card{background:var(--surface); border:2px solid rgba(58,53,44,0.08); border-radius:18px 22px 18px 22px; box-shadow:var(--shadow); padding:14px; margin-bottom:12px;}
+.v-note{font-family:'Zen Maru Gothic', sans-serif; font-weight:900; font-size:46px; text-align:center; line-height:1.15; margin-top:4px;}
+.v-sub{text-align:center; font-size:11.5px; color:var(--ink-soft); min-height:16px;}
+.v-meter{position:relative; height:10px; border-radius:6px; margin:22px 8px 6px; background:linear-gradient(90deg, #F6D5CE 0%, #E3F5F2 42%, #BFE8E1 50%, #E3F5F2 58%, #F6D5CE 100%);}
+.v-meter .center{position:absolute; left:50%; top:-5px; bottom:-5px; width:2px; margin-left:-1px; background:var(--accent);}
+.v-needle{position:absolute; top:-7px; left:50%; width:6px; height:24px; margin-left:-3px; border-radius:3px; background:var(--ink); opacity:0.25; transition:left 0.08s linear;}
+.v-scale{position:absolute; top:-17px; font-size:10px; color:var(--ink-soft);}
+.v-scale.l{left:0;} .v-scale.r{right:0;}
+.v-msg{text-align:center; font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:15px; min-height:24px; margin-top:8px;}
+.v-msg.ok{color:var(--accent-dark);} .v-msg.hi, .v-msg.lo{color:#C9862A;}
+#vGraph{width:100%; height:170px; display:block; background:#FFFDF5; border:1.5px solid var(--line); border-radius:12px; margin-top:8px;}
+.v-explain{font-size:12.5px; color:var(--ink-soft); line-height:1.7; margin:0 0 12px;}
+.guide-notes{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px;}
+.gnote{min-width:42px; padding:5px 4px; border-radius:10px; background:var(--bg); text-align:center; font-size:11.5px; color:var(--ink);}
+.gnote .mk{display:block; font-size:14px; line-height:1.3;}
+.gnote.now{outline:2px solid var(--accent); background:var(--accent-soft);}
+.gnote.good{background:var(--accent-soft);} .gnote.miss{background:var(--danger-soft);}
+.v-score{text-align:center; font-family:'Zen Maru Gothic', sans-serif; font-size:14px; margin-bottom:10px; min-height:4px;}
+.v-score b{font-size:26px; color:#E0715F; margin-right:6px;}
+.v-rec-head{margin-bottom:10px;}
+.rec-btn{width:100%; padding:14px; border-radius:14px; border:2.5px solid var(--danger); background:var(--surface); color:var(--danger); font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:15px; cursor:pointer;}
+.rec-btn.on{background:var(--danger); color:#fff; animation:recpulse 1.2s ease-in-out infinite;}
+.rec-btn .rec-time{font-family:'Noto Sans JP', sans-serif; font-weight:500; margin-left:6px;}
+@keyframes recpulse{50%{opacity:0.75;}}
+.rec-item{border-top:1px solid var(--line); padding:12px 0 4px; margin-top:12px;}
+.rec-title{font-size:12.5px; font-weight:700; color:var(--ink);}
+.rec-item audio{width:100%; height:38px; margin:8px 0;}
+.rec-actions{display:flex; gap:8px;}
+.rec-actions a, .rec-actions button{flex:1; display:flex; align-items:center; justify-content:center; gap:5px; padding:10px; text-decoration:none; font-size:13px;}
+
 /* card example on the back face */
 .face-example{margin-top:12px; font-size:12.5px; line-height:1.7; background:rgba(255,255,255,0.16); border-radius:12px; padding:8px 11px; text-align:left;}
 .face-example::before{content:'たとえ・例'; display:block; font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:2px;}
@@ -312,6 +343,7 @@ body.no-bg::before{display:none;}
 <div id="app"><div style="padding:60px 20px; text-align:center; color:#8C8370; font-size:13px;">読み込み中…</div></div>
 
 <script src="presets.js"></script>
+<script src="voice.js"></script>
 <script>
 const STORAGE_KEY = 'flashcards-app-data';
 const TAB_COLORS = ['f1','f2','f3','f4','f5','f6'];
@@ -896,6 +928,8 @@ let clockInterval = null;
 function render(){
   if(clockInterval){ clearInterval(clockInterval); clockInterval = null; }
   releaseVideoUrls();
+  if(view.screen !== 'voice') stopVoice();
+  if(view.screen === 'voice') return renderVoice();
   if(view.screen === 'home') return renderHome();
   if(view.screen === 'section') return renderSection();
   if(view.screen === 'trainings') return renderTrainings();
@@ -1158,6 +1192,14 @@ function renderTrainings(){
     <div class="icontoolbar">
       <button id="newTrainingBtn"><span class="icircle">${ICON.plus}</span><span class="label">新しいメニュー</span></button>
     </div>
+    <div class="section-tile" id="voiceEntry" style="margin-bottom:14px;">
+      <div class="sec-icon" style="background:#8B7FD1">${ICON.mic}</div>
+      <div class="deck-body">
+        <div class="sec-title">ボイトレ練習${state.voiceLastDone===todayKey()?'<span class="sec-badge">今日済</span>':''}</div>
+        <div class="sec-desc">音程チェック・お手本の音に合わせる・曲に合わせる・録音</div>
+      </div>
+      <span class="chevron">${ICON.chevron}</span>
+    </div>
   `;
   if(list.length === 0){
     html += `<div class="empty-state">まだメニューがありません。<br>「新しいメニュー」から「筋トレ」「ボイトレ」などを作り、<br>見ながらトレーニングする動画を登録しましょう。</div>`;
@@ -1183,6 +1225,7 @@ function renderTrainings(){
   app.innerHTML = html;
   document.getElementById('backBtn').onclick = ()=>{ view = {screen:'home'}; render(); };
   document.getElementById('newTrainingBtn').onclick = ()=> openTrainingModal(null);
+  document.getElementById('voiceEntry').onclick = ()=>{ view = {screen:'voice'}; render(); };
   document.querySelectorAll('[data-training]').forEach(el=>{
     el.onclick = ()=>{ view = {screen:'training', trainingId: el.dataset.training}; render(); };
   });
