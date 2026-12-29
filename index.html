@@ -320,6 +320,31 @@ body.no-bg::before{display:none;}
 .rec-actions{display:flex; gap:8px;}
 .rec-actions a, .rec-actions button{flex:1; display:flex; align-items:center; justify-content:center; gap:5px; padding:10px; text-decoration:none; font-size:13px;}
 
+/* ボイスチャット */
+.chat-list{padding-bottom:70px;}
+.chat-day{text-align:center; margin:14px 0 10px;}
+.chat-day span{background:rgba(0,0,0,0.38); color:#fff; font-size:11px; padding:4px 13px; border-radius:12px;}
+.chat-row{display:flex; justify-content:flex-end; align-items:flex-end; gap:6px; margin-bottom:9px;}
+.chat-time{font-size:10.5px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.7); flex-shrink:0;}
+.chat-bubble{max-width:76%; background:var(--surface); color:var(--ink); border-radius:18px 18px 4px 18px; padding:10px 14px; font-size:14.5px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:var(--shadow); cursor:pointer;}
+.chat-bubble.voice{display:flex; align-items:center; gap:10px; width:220px; background:var(--accent-soft); white-space:normal;}
+.chat-play{width:36px; height:36px; flex-shrink:0; border:none; border-radius:50%; background:var(--accent-dark); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.chat-bar{flex:1; height:5px; border-radius:3px; background:rgba(58,53,44,0.16); overflow:hidden;}
+.chat-bar i{display:block; height:100%; width:0; background:var(--accent-dark);}
+.chat-secs{font-size:12px; font-variant-numeric:tabular-nums;}
+.chat-menu{display:flex; justify-content:flex-end; gap:8px; margin:-2px 0 12px;}
+.chat-menu button{border:none; border-radius:12px; background:var(--surface); color:var(--ink); font-size:12.5px; padding:9px 14px; box-shadow:var(--shadow); cursor:pointer;}
+.chat-menu .del{color:var(--danger);}
+.chat-composer{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:var(--surface); padding:9px 12px calc(9px + env(safe-area-inset-bottom)); box-shadow:0 -2px 12px rgba(30,35,45,0.14); z-index:20;}
+.chat-bar-row{display:flex; align-items:flex-end; gap:9px;}
+#chatRecBar{align-items:center; justify-content:space-between;}
+#chatInput{flex:1; min-width:0; resize:none; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); border-radius:20px; padding:9px 14px; font-family:'Noto Sans JP', sans-serif; font-size:16px; line-height:1.4; outline:none;}
+#chatInput:focus{border-color:var(--accent);}
+.chat-round{width:44px; height:44px; flex-shrink:0; border:none; border-radius:50%; background:var(--accent-dark); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.chat-cancel{border:none; background:none; color:var(--ink-soft); font-size:14px; padding:12px 6px; cursor:pointer;}
+.chat-recording{color:var(--danger); font-size:14px; font-variant-numeric:tabular-nums;}
+body:has(.chat-composer) .toast{bottom:84px;}
+
 /* card example on the back face */
 .face-example{margin-top:12px; font-size:12.5px; line-height:1.7; background:rgba(255,255,255,0.16); border-radius:12px; padding:8px 11px; text-align:left;}
 .face-example::before{content:'たとえ・例'; display:block; font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:2px;}
@@ -344,6 +369,7 @@ body.no-bg::before{display:none;}
 
 <script src="presets.js"></script>
 <script src="voice.js"></script>
+<script src="chat.js"></script>
 <script>
 const STORAGE_KEY = 'flashcards-app-data';
 const TAB_COLORS = ['f1','f2','f3','f4','f5','f6'];
@@ -929,7 +955,9 @@ function render(){
   if(clockInterval){ clearInterval(clockInterval); clockInterval = null; }
   releaseVideoUrls();
   if(view.screen !== 'voice') stopVoice();
+  if(view.screen !== 'chat') closeChat();
   if(view.screen === 'voice') return renderVoice();
+  if(view.screen === 'chat') return renderChat();
   if(view.screen === 'home') return renderHome();
   if(view.screen === 'section') return renderSection();
   if(view.screen === 'trainings') return renderTrainings();
@@ -1200,6 +1228,14 @@ function renderTrainings(){
       </div>
       <span class="chevron">${ICON.chevron}</span>
     </div>
+    <div class="section-tile" id="chatEntry" style="margin-bottom:14px;">
+      <div class="sec-icon" style="background:#5B9BD5">${ICON.comment.replace('width="14" height="14"','width="24" height="24"')}</div>
+      <div class="deck-body">
+        <div class="sec-title">ボイスチャット${state.chatLastDone===todayKey()?'<span class="sec-badge">今日済</span>':''}</div>
+        <div class="sec-desc">自分だけのチャットに、文字や声のメッセージを残す</div>
+      </div>
+      <span class="chevron">${ICON.chevron}</span>
+    </div>
   `;
   if(list.length === 0){
     html += `<div class="empty-state">まだメニューがありません。<br>「新しいメニュー」から「筋トレ」「ボイトレ」などを作り、<br>見ながらトレーニングする動画を登録しましょう。</div>`;
@@ -1226,6 +1262,7 @@ function renderTrainings(){
   document.getElementById('backBtn').onclick = ()=>{ view = {screen:'home'}; render(); };
   document.getElementById('newTrainingBtn').onclick = ()=> openTrainingModal(null);
   document.getElementById('voiceEntry').onclick = ()=>{ view = {screen:'voice'}; render(); };
+  document.getElementById('chatEntry').onclick = ()=>{ view = {screen:'chat'}; render(); };
   document.querySelectorAll('[data-training]').forEach(el=>{
     el.onclick = ()=>{ view = {screen:'training', trainingId: el.dataset.training}; render(); };
   });
@@ -1364,6 +1401,15 @@ function importFromFile(file){
           icon: typeof t.icon === 'string' ? t.icon : null, videos, createdAt: now, updatedAt: now });
         addedTrainings++;
       });
+    }
+    // ボイスチャット: text messages only (voice files stay on the device that recorded them)
+    if(Array.isArray(data.chat)){
+      const have = new Set(chatMessages().map(m=>m.id));
+      data.chat.forEach(m=>{
+        if(!m || m.type !== 'text' || typeof m.text !== 'string' || typeof m.id !== 'string' || have.has(m.id) || isNaN(Date.parse(m.at))) return;
+        have.add(m.id); state.chat.push({ id: m.id, type:'text', text: m.text, at: m.at });
+      });
+      state.chat.sort((a,b)=> Date.parse(a.at) - Date.parse(b.at));
     }
     // calendar record: keep the larger count per day
     if(data.activity && typeof data.activity === 'object'){
